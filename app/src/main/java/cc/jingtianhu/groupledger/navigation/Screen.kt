@@ -18,4 +18,5 @@ sealed class Screen(val route: String) {
     object Balance : Screen("balance/{groupId}") {
         fun createRoute(groupId: Int) = "balance/$groupId"
     }
+    object AddGroup : Screen("add_group")
 }

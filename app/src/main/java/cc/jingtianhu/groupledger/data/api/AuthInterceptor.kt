@@ -12,12 +12,19 @@ class AuthInterceptor @Inject constructor(
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
-        val requestBuilder = chain.request().newBuilder()
+        val request = chain.request()
+        val requestBuilder = request.newBuilder()
 
-        // Get token and add to header if it exists
-        val token = runBlocking { prefsRepository.getToken().first() }
-        token?.let {
-            requestBuilder.addHeader("Authorization", "Token $it")
+        // Don't add auth header for login/register endpoints
+        val url = request.url.toString()
+        val isAuthEndpoint = url.contains("/api/register/") || url.contains("/api/login/")
+        
+        if (!isAuthEndpoint) {
+            // Get token and add to header if it exists
+            val token = runBlocking { prefsRepository.getToken().first() }
+            token?.let {
+                requestBuilder.addHeader("Authorization", "Token $it")
+            }
         }
 
         return chain.proceed(requestBuilder.build())

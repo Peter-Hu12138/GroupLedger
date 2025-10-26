@@ -18,6 +18,8 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 class PrefsRepository @Inject constructor(@ApplicationContext private val context: Context) {
 
     private val authTokenKey = stringPreferencesKey("auth_token")
+    private val userIdKey = stringPreferencesKey("user_id")
+    private val usernameKey = stringPreferencesKey("username")
 
     fun getToken(): Flow<String?> {
         return context.dataStore.data.map { preferences ->
@@ -34,6 +36,38 @@ class PrefsRepository @Inject constructor(@ApplicationContext private val contex
     suspend fun clearToken() {
         context.dataStore.edit { settings ->
             settings.remove(authTokenKey)
+        }
+    }
+
+    fun getUserId(): Flow<Int?> {
+        return context.dataStore.data.map { preferences ->
+            preferences[userIdKey]?.toIntOrNull()
+        }
+    }
+
+    suspend fun saveUserId(userId: Int) {
+        context.dataStore.edit { settings ->
+            settings[userIdKey] = userId.toString()
+        }
+    }
+
+    fun getUsername(): Flow<String?> {
+        return context.dataStore.data.map { preferences ->
+            preferences[usernameKey]
+        }
+    }
+
+    suspend fun saveUsername(username: String) {
+        context.dataStore.edit { settings ->
+            settings[usernameKey] = username
+        }
+    }
+
+    suspend fun clearUserData() {
+        context.dataStore.edit { settings ->
+            settings.remove(authTokenKey)
+            settings.remove(userIdKey)
+            settings.remove(usernameKey)
         }
     }
 }

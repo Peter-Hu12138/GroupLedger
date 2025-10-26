@@ -3,7 +3,6 @@ package cc.jingtianhu.groupledger.features.ledger.detail
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import cc.jingtianhu.groupledger.data.api.Balance
 import cc.jingtianhu.groupledger.data.api.BillGroupDetail
 import cc.jingtianhu.groupledger.data.repository.LedgerRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,17 +23,17 @@ class GroupDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val groupId: Int = checkNotNull(savedStateHandle["id"])
+    private val groupId: Int = checkNotNull(savedStateHandle.get<String>("id")).toInt()
 
     private val _groupDetailState = MutableStateFlow<UiState<BillGroupDetail>>(UiState.Loading())
     val groupDetailState: StateFlow<UiState<BillGroupDetail>> = _groupDetailState
 
-    private val _balanceState = MutableStateFlow<UiState<List<Balance>>>(UiState.Loading())
-    val balanceState: StateFlow<UiState<List<Balance>>> = _balanceState
-
     init {
         fetchGroupDetails()
-        fetchGroupBalances()
+    }
+
+    fun refresh() {
+        fetchGroupDetails()
     }
 
     private fun fetchGroupDetails() {
@@ -45,18 +44,6 @@ class GroupDetailViewModel @Inject constructor(
                 _groupDetailState.value = UiState.Success(groupDetail)
             } catch (e: Exception) {
                 _groupDetailState.value = UiState.Error(e.message ?: "An unknown error occurred")
-            }
-        }
-    }
-
-    private fun fetchGroupBalances() {
-        viewModelScope.launch {
-            _balanceState.value = UiState.Loading()
-            try {
-                val balances = ledgerRepository.getGroupBalances(groupId)
-                _balanceState.value = UiState.Success(balances)
-            } catch (e: Exception) {
-                _balanceState.value = UiState.Error(e.message ?: "An unknown error occurred")
             }
         }
     }

@@ -4,9 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Modifier
-import cc.jingtianhu.groupledger.navigation.AppNavHost
+import cc.jingtianhu.groupledger.navigation.MainScreen
 import cc.jingtianhu.groupledger.ui.theme.GroupLedgerTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -17,7 +15,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GroupLedgerTheme {
-                AppNavHost()
+                MainScreen()
             }
         }
     }

@@ -25,10 +25,10 @@ class GroupListViewModel @Inject constructor(
     val uiState: StateFlow<GroupListUiState> = _uiState
 
     init {
-        getGroups()
+        refresh()
     }
 
-    private fun getGroups() {
+    fun refresh() {
         viewModelScope.launch {
             _uiState.value = GroupListUiState.Loading
             try {

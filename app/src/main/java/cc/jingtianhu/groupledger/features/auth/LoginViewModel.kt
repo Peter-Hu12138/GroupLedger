@@ -31,7 +31,11 @@ class LoginViewModel @Inject constructor(
             _uiState.value = LoginUiState.Loading
             try {
                 val response = authRepository.login(username, password)
+                // Save token
                 prefsRepository.saveToken(response.token)
+                // NEW: Save user info from login response
+                prefsRepository.saveUserId(response.user.id)
+                prefsRepository.saveUsername(response.user.username)
                 _uiState.value = LoginUiState.Success
             } catch (e: Exception) {
                 _uiState.value = LoginUiState.Error(e.message ?: "An unknown error occurred")
